@@ -18,6 +18,8 @@ local M = {}
 local RIGHT_WIDTH_RATIO = 0.28
 -- 下部ターミナルの画面高さに対する割合
 local BOTTOM_HEIGHT_RATIO = 0.30
+-- 左ペイン下部(Git状況)の画面高さに対する割合
+local LEFT_GIT_HEIGHT_RATIO = 0.25
 
 M.right_win = nil
 M.right_bufs = {} -- 右ペインのターミナルタブ一覧(バッファID の配列)
@@ -119,6 +121,58 @@ local function find_main_editor_win()
     end
   end
   return vim.api.nvim_get_current_win()
+end
+
+--- 指定した Neo-tree ソース(filesystem / git_status など)の
+--- ウィンドウが開いていればそのIDを返す
+local function find_neo_tree_win(source_name)
+  local ok, manager = pcall(require, "neo-tree.sources.manager")
+  if not ok then
+    return nil
+  end
+  local state = manager.get_state(source_name)
+  if state and state.winid and win_valid(state.winid) then
+    return state.winid
+  end
+  return nil
+end
+
+--- 左ペインのファイルツリーの下に Git 変更状況(git_status ソース)を分割表示する
+local function ensure_left_git_pane()
+  if find_neo_tree_win("git_status") then
+    return
+  end
+  local fs_win = find_neo_tree_win("filesystem")
+  if not fs_win then
+    return
+  end
+  vim.api.nvim_set_current_win(fs_win)
+  vim.cmd("belowright split")
+  vim.cmd("resize " .. math.floor(vim.o.lines * LEFT_GIT_HEIGHT_RATIO))
+  local git_win = vim.api.nvim_get_current_win()
+  -- 他ウィンドウの開閉による 'equalalways' の高さ再分配の影響を受けないようにする
+  vim.wo[git_win].winfixheight = true
+  require("neo-tree.command").execute({ action = "show", source = "git_status", position = "current" })
+end
+
+--- 左ペイン(ファイルツリー + Git状況)をまとめて開く
+function M.ensure_left_explorer()
+  require("neo-tree.command").execute({ action = "show", source = "filesystem", position = "left" })
+  ensure_left_git_pane()
+end
+
+--- 左ペイン(ファイルツリー + Git状況)をまとめて表示/非表示する
+function M.toggle_explorer()
+  local fs_win = find_neo_tree_win("filesystem")
+  if fs_win then
+    local git_win = find_neo_tree_win("git_status")
+    if git_win then
+      vim.api.nvim_win_close(git_win, false)
+    end
+    require("neo-tree.command").execute({ action = "close", source = "filesystem" })
+  else
+    M.ensure_left_explorer()
+  end
 end
 
 --- right_bufs から無効になった(プロセス終了などで消えた)バッファを取り除く
@@ -372,7 +426,7 @@ end
 
 --- VS Code風の4ペインレイアウトを構築する(既に存在するペインは再利用)
 function M.setup_ide_layout()
-  vim.cmd("Neotree show")
+  M.ensure_left_explorer()
 
   local main_win = find_main_editor_win()
   vim.api.nvim_set_current_win(main_win)
