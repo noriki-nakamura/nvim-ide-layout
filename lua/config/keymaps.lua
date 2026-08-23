@@ -33,10 +33,11 @@ map("n", "<C-S-k>", "<cmd>resize +2<CR>", { desc = "ウィンドウの高さを�
 -- Neovim までキーが届かないため、奪われにくい <C-q> にも矩形選択を割り当てる。
 map("n", "<C-q>", "<C-v>", { desc = "矩形選択(Visual Block)" })
 
--- ---- ファイルエクスプローラー(Neo-tree: ファイルツリー + Git状況) ----
-map("n", "<leader>e", function()
-  require("config.layout").toggle_explorer()
-end, { desc = "ファイルエクスプローラーの表示/非表示" })
+-- ---- ファイルエクスプローラー(Neo-tree) ----
+map("n", "<leader>e", "<cmd>Neotree toggle<CR>", { desc = "ファイルエクスプローラーの表示/非表示" })
+
+-- ---- Git(neogit) ----
+map("n", "<leader>g", "<cmd>Neogit<CR>", { desc = "Git ステータス/コミット画面を開く(neogit)" })
 
 -- ---- IDEレイアウト ----
 map("n", "<leader>ide", function()
