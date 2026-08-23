@@ -15,7 +15,7 @@
 local M = {}
 
 -- 右ペイン(エージェント用ターミナル)の画面幅に対する割合
-local RIGHT_WIDTH_RATIO = 0.28
+local RIGHT_WIDTH_RATIO = 0.30
 -- 下部ターミナルの画面高さに対する割合
 local BOTTOM_HEIGHT_RATIO = 0.30
 
