@@ -111,6 +111,7 @@ local function find_main_editor_win()
     local buf = vim.api.nvim_win_get_buf(win)
     if
       vim.bo[buf].filetype ~= "neo-tree"
+      and vim.bo[buf].filetype ~= "codediff-explorer"
       and win ~= M.right_win
       and win ~= M.bottom_win
       and vim.bo[buf].buftype ~= "terminal"
@@ -373,6 +374,7 @@ end
 --- VS Code風の4ペインレイアウトを構築する(既に存在するペインは再利用)
 function M.setup_ide_layout()
   vim.cmd("Neotree show")
+  vim.cmd("CodeDiff") -- 左側に Git 変更状況パネル(codediff.nvim)を常時表示
 
   local main_win = find_main_editor_win()
   vim.api.nvim_set_current_win(main_win)
