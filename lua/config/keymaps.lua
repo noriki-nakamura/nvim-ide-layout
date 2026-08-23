@@ -36,8 +36,8 @@ map("n", "<C-q>", "<C-v>", { desc = "矩形選択(Visual Block)" })
 -- ---- ファイルエクスプローラー(Neo-tree) ----
 map("n", "<leader>e", "<cmd>Neotree toggle<CR>", { desc = "ファイルエクスプローラーの表示/非表示" })
 
--- ---- Git(neogit) ----
-map("n", "<leader>g", "<cmd>Neogit<CR>", { desc = "Git ステータス/コミット画面を開く(neogit)" })
+-- ---- Git(codediff.nvim) ----
+map("n", "<leader>g", "<cmd>CodeDiff<CR>", { desc = "Git 変更状況パネルの表示/フォーカス(codediff.nvim)" })
 
 -- ---- IDEレイアウト ----
 map("n", "<leader>ide", function()
